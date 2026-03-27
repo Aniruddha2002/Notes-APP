@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoteFlow – Notes, Tasks & Productivity</title>
+    <meta name="description" content="A premium dark-mode productivity app with rich notes, to-do lists, reminders, analytics and streak tracking.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ========== SPLASH SCREEN ========== -->
+    <div id="splash-screen">
+        <div class="splash-inner">
+            <div class="splash-logo">
+                <span class="splash-icon">📝</span>
+                <h1>NoteFlow</h1>
+            </div>
+            <p class="splash-tagline">Your all-in-one productivity companion</p>
+            <div class="splash-loader">
+                <div class="splash-bar"></div>
+            </div>
+        </div>
+        <div class="splash-particles" id="splash-particles"></div>
+    </div>
+
+    <!-- ========== MAIN APP ========== -->
+    <div id="app" class="app hidden">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <span>📝</span>
+                <h2>NoteFlow</h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="notes" id="nav-notes">
+                    <span class="nav-icon">📒</span><span class="nav-label">Notes</span>
+                </button>
+                <button class="nav-item" data-view="todos" id="nav-todos">
+                    <span class="nav-icon">✅</span><span class="nav-label">To-Do List</span>
+                </button>
+                <button class="nav-item" data-view="analytics" id="nav-analytics">
+                    <span class="nav-icon">📊</span><span class="nav-label">Analytics</span>
+                </button>
+            </nav>
+
+            <!-- Folders Panel -->
+            <div class="sidebar-folders">
+                <div class="folders-header">
+                    <h4>📂 Folders</h4>
+                    <button class="icon-btn small" id="add-folder-btn" title="New Folder">+</button>
+                </div>
+                <ul id="folder-list" class="folder-list">
+                    <li class="folder-item active" data-folder="all">All Notes</li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="streak-badge" id="sidebar-streak">
+                    <span class="streak-fire">🔥</span>
+                    <span id="streak-count-sidebar">0</span> day streak
+                </div>
+            </div>
+        </aside>
+
+        <!-- Mobile Header -->
+        <header class="mobile-header" id="mobile-header">
+            <button class="hamburger" id="hamburger-btn">☰</button>
+            <h2>NoteFlow</h2>
+            <div class="streak-badge small">🔥 <span id="streak-count-mobile">0</span></div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+
+            <!-- ===== NOTES VIEW ===== -->
+            <section id="view-notes" class="view active-view">
+                <!-- Search & Filter Bar -->
+                <div class="toolbar">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="note-search" placeholder="Search notes by title, content, or tag...">
+                    </div>
+                    <div class="toolbar-actions">
+                        <select id="note-tag-filter" class="filter-select">
+                            <option value="">All Tags</option>
+                        </select>
+                        <button class="primary-btn" id="new-note-btn">+ New Note</button>
+                    </div>
+                </div>
+
+                <!-- Notes Grid -->
+                <div id="notes-grid" class="notes-grid"></div>
+
+                <!-- Empty State -->
+                <div id="notes-empty" class="empty-state hidden">
+                    <span class="empty-icon">📝</span>
+                    <h3>No notes yet</h3>
+                    <p>Click "+ New Note" to get started!</p>
+                </div>
+            </section>
+
+            <!-- ===== TO-DO VIEW ===== -->
+            <section id="view-todos" class="view">
+                <div class="toolbar">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="todo-search" placeholder="Search tasks...">
+                    </div>
+                    <div class="toolbar-actions">
+                        <select id="todo-priority-filter" class="filter-select">
+                            <option value="">All Priorities</option>
+                            <option value="high">🔴 High</option>
+                            <option value="medium">🟡 Medium</option>
+                            <option value="low">🟢 Low</option>
+                        </select>
+                        <select id="todo-status-filter" class="filter-select">
+                            <option value="">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Add Task Form -->
+                <div class="add-task-card">
+                    <input type="text" id="todo-input" placeholder="What needs to be done?" class="task-input">
+                    <div class="task-options">
+                        <div class="option-group">
+                            <label>Priority</label>
+                            <select id="todo-priority">
+                                <option value="low">🟢 Low</option>
+                                <option value="medium" selected>🟡 Medium</option>
+                                <option value="high">🔴 High</option>
+                            </select>
+                        </div>
+                        <div class="option-group">
+                            <label>Due Date</label>
+                            <input type="datetime-local" id="todo-due">
+                        </div>
+                        <div class="option-group">
+                            <label>Reminder</label>
+                            <input type="datetime-local" id="todo-reminder">
+                        </div>
+                        <div class="option-group">
+                            <label>Recurrence</label>
+                            <select id="todo-recurrence">
+                                <option value="none">None</option>
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                            </select>
+                        </div>
+                        <button class="primary-btn" id="add-todo-btn">Add Task</button>
+                    </div>
+                </div>
+
+                <!-- Task Lists -->
+                <div class="task-sections">
+                    <div class="task-section">
+                        <h3 class="section-title">Pending <span class="count-badge" id="pending-count">0</span></h3>
+                        <ul id="pending-list" class="task-list"></ul>
+                    </div>
+                    <div class="task-section">
+                        <h3 class="section-title">Completed <span class="count-badge" id="completed-count">0</span></h3>
+                        <ul id="completed-list" class="task-list"></ul>
+                    </div>
+                </div>
+
+                <div id="todos-empty" class="empty-state hidden">
+                    <span class="empty-icon">✅</span>
+                    <h3>No tasks yet</h3>
+                    <p>Add a task above to start your productivity journey!</p>
+                </div>
+            </section>
+
+            <!-- ===== ANALYTICS VIEW ===== -->
+            <section id="view-analytics" class="view">
+                <h2 class="view-title">📊 Productivity Dashboard</h2>
+
+                <!-- Stats Row -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-icon">🔥</div>
+                        <div class="stat-value" id="stat-streak">0</div>
+                        <div class="stat-label">Day Streak</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-value" id="stat-completed-today">0</div>
+                        <div class="stat-label">Done Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-value" id="stat-total-notes">0</div>
+                        <div class="stat-label">Total Notes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-value" id="stat-total-tasks">0</div>
+                        <div class="stat-label">Total Tasks</div>
+                    </div>
+                </div>
+
+                <!-- Weekly Chart -->
+                <div class="chart-card">
+                    <h3>Weekly Completion</h3>
+                    <div class="bar-chart" id="weekly-chart"></div>
+                </div>
+
+                <!-- Progress Ring -->
+                <div class="progress-card">
+                    <h3>Today's Progress</h3>
+                    <div class="progress-ring-container">
+                        <svg class="progress-ring" viewBox="0 0 120 120">
+                            <circle class="ring-bg" cx="60" cy="60" r="54"/>
+                            <circle class="ring-fill" cx="60" cy="60" r="54" id="progress-ring-fill"/>
+                        </svg>
+                        <div class="progress-text" id="progress-percent">0%</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ========== NOTE EDITOR MODAL ========== -->
+    <div id="note-editor-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-panel note-editor-panel">
+            <div class="editor-header">
+                <input type="text" id="editor-title" placeholder="Note Title..." class="editor-title-input">
+                <div class="editor-actions">
+                    <button class="icon-btn" id="pin-note-btn" title="Pin Note">📌</button>
+                    <button class="icon-btn" id="save-note-btn" title="Save">💾</button>
+                    <button class="icon-btn danger" id="delete-note-editor-btn" title="Delete">🗑️</button>
+                    <button class="icon-btn" id="close-editor-btn" title="Close">✕</button>
+                </div>
+            </div>
+
+            <!-- Rich Text Toolbar -->
+            <div class="rich-toolbar">
+                <button class="rt-btn" data-cmd="bold" title="Bold"><b>B</b></button>
+                <button class="rt-btn" data-cmd="italic" title="Italic"><i>I</i></button>
+                <button class="rt-btn" data-cmd="underline" title="Underline"><u>U</u></button>
+                <span class="rt-divider"></span>
+                <button class="rt-btn" data-cmd="insertUnorderedList" title="Bullet List">• List</button>
+                <button class="rt-btn" data-cmd="insertOrderedList" title="Numbered List">1. List</button>
+                <span class="rt-divider"></span>
+                <button class="rt-btn" data-cmd="formatBlock" data-val="h2" title="Heading">H</button>
+                <button class="rt-btn" data-cmd="formatBlock" data-val="blockquote" title="Quote">❝</button>
+            </div>
+
+            <!-- Editable Content Area -->
+            <div id="editor-content" class="editor-body" contenteditable="true" data-placeholder="Start writing..."></div>
+
+            <!-- Tags -->
+            <div class="editor-tags">
+                <span class="tags-label">Tags:</span>
+                <div class="tags-container" id="editor-tags-container"></div>
+                <input type="text" id="editor-tag-input" placeholder="Add tag (Enter)" class="tag-input">
+            </div>
+
+            <!-- Folder -->
+            <div class="editor-folder">
+                <label>Folder:</label>
+                <select id="editor-folder-select"></select>
+            </div>
+
+            <div class="editor-meta" id="editor-meta"></div>
+        </div>
+    </div>
+
+    <!-- ========== EDIT TASK MODAL ========== -->
+    <div id="edit-task-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-panel small-panel">
+            <h3>Edit Task</h3>
+            <input type="text" id="edit-task-text" placeholder="Task..." class="task-input">
+            <div class="task-options">
+                <div class="option-group">
+                    <label>Priority</label>
+                    <select id="edit-task-priority">
+                        <option value="low">🟢 Low</option>
+                        <option value="medium">🟡 Medium</option>
+                        <option value="high">🔴 High</option>
+                    </select>
+                </div>
+                <div class="option-group">
+                    <label>Due Date</label>
+                    <input type="datetime-local" id="edit-task-due">
+                </div>
+                <div class="option-group">
+                    <label>Reminder</label>
+                    <input type="datetime-local" id="edit-task-reminder">
+                </div>
+                <div class="option-group">
+                    <label>Recurrence</label>
+                    <select id="edit-task-recurrence">
+                        <option value="none">None</option>
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" id="cancel-edit-task">Cancel</button>
+                <button class="primary-btn" id="save-edit-task">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== NOTIFICATION TOAST ========== -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ========== REMINDER MODAL ========== -->
+    <div id="reminder-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-panel small-panel reminder-panel">
+            <div class="reminder-bell">🔔</div>
+            <h3>Reminder!</h3>
+            <p id="reminder-text"></p>
+            <button class="primary-btn" id="dismiss-reminder">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- ========== ADD FOLDER MODAL ========== -->
+    <div id="folder-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-panel small-panel">
+            <h3>New Folder</h3>
+            <input type="text" id="folder-name-input" placeholder="Folder name..." class="task-input">
+            <div class="modal-footer">
+                <button class="secondary-btn" id="cancel-folder">Cancel</button>
+                <button class="primary-btn" id="save-folder">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
